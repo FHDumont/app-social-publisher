@@ -1,0 +1,4 @@
+# Files outside git that the lab needs inside a phase worktree.
+# One path per line, relative to the repository root; .method/scripts/lab.sh links
+# each one that is missing in the worktree to the file of the main checkout.
+# Lines starting with # and blank lines are ignored.

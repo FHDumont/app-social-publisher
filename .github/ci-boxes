@@ -1,0 +1,11 @@
+# The boxes of the CI of this repository (docs/process-design.md §5.2). Each box is a
+# job with its own check that runs .github/validate-repo.sh <box>, which must accept the
+# name; with no argument the validation runs everything. Without a line here, the CI
+# runs one box, tests, with no argument.
+# A line is "<box> <stage> [<runner variable>]": the name ([a-z0-9-]; changes, policy
+# and ci are reserved), 1 or 2 (stage 2 waits for the whole stage 1 and needs a box in
+# it), and the optional name of a repository variable with the runner of the box (in
+# a public repository, and with CI on GitHub, the destination of the CI wins).
+# Lines starting with # and blank lines are ignored. For example:
+#   lint 1
+#   db 2 CI_RUNS_ON_DB

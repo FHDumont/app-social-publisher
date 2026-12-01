@@ -1,0 +1,3 @@
+# The areas of this repository (docs/process-design.md §9.1). The type and priority labels are in .method/labels.tsv.
+# name	color	description	paths (area:* only: comma-separated path prefixes; an issue that cites one is in the area)
+area:app	bfdadc	O código do produto	src/

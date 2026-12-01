@@ -1,0 +1,18 @@
+# The sensitive paths of the method (docs/process-design.md §6.3): a pull request that
+# touches one asks for the ok of the owner at the merge, unless the approved spec
+# declares it in "Área sensível". The update of the method overwrites this file; the
+# paths of the repository go in .github/sensitive-paths.
+# A line is a path, a folder ending in / or a glob; # starts a comment.
+
+# The gate itself.
+.github/workflows/
+.method/sensitive-paths
+.github/sensitive-paths
+.github/ci-no-tests
+.claude/settings.json
+.claude/agents/
+.method/scripts/hooks/
+.method/scripts/close-phase.sh
+.method/scripts/ci-policy.sh
+.method/scripts/memory-pr.sh
+.method/scripts/adopt.sh

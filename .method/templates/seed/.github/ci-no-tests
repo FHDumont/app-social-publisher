@@ -1,0 +1,7 @@
+# Configuration that no test reads (docs/process-design.md §5.2): a pull request whose
+# diff has only these paths, docs/ and .md files at the root skips the test boxes of the
+# CI, but still asks for the verdict of the reviewer and passes the Policy.
+# A line is a path, a folder ending in / or a glob; # starts a comment.
+# .method/scripts/ci-changes.sh refuses an entry that reaches .github/workflows/,
+# .method/, .claude/, this file or a sensitive path, and the pull request that changes
+# this file runs every box.
