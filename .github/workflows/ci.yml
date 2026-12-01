@@ -1,0 +1,121 @@
+# The CI of every pull request to main (docs/process-design.md §5.2): small boxes in
+# parallel and one gate check, CI, at the end. Where the jobs run comes from the
+# repository variable CI_RUNS_ON; without it, a private repository runs on
+# self-hosted (a VM of the infra bot) and a public one on ubuntu-latest.
+# The boxes of the repository come from .github/ci-boxes (.method/scripts/ci-boxes.sh),
+# in two stages: stage 2 waits for the whole stage 1. Without the file, one box, tests.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+# One run per pull request: two pushes in a row leave only the last.
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ${{ vars.CI_RUNS_ON || (github.event.repository.private && 'self-hosted' || 'ubuntu-latest') }}
+    outputs:
+      tests: ${{ steps.decide.outputs.tests }}
+      stage1: ${{ steps.boxes.outputs.stage1 }}
+      stage2: ${{ steps.boxes.outputs.stage2 }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: decide
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        # shell: bash runs with pipefail, so a failed script fails the step past the tee.
+        shell: bash
+        run: .method/scripts/ci-changes.sh "$BASE" "$HEAD" | tee -a "$GITHUB_OUTPUT"
+      - id: boxes
+        env:
+          PRIVATE: ${{ github.event.repository.private }}
+          VARS: ${{ toJSON(vars) }}
+        # shell: bash runs with pipefail, so a failed script fails the step past the tee.
+        shell: bash
+        run: .method/scripts/ci-boxes.sh "$PRIVATE" "$VARS" | tee -a "$GITHUB_OUTPUT"
+
+  policy:
+    runs-on: ${{ vars.CI_RUNS_ON || (github.event.repository.private && 'self-hosted' || 'ubuntu-latest') }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          body_file="$RUNNER_TEMP/pr-body.md"
+          printf '%s\n' "$BODY" >"$body_file"
+          .method/scripts/ci-policy.sh "$BASE" "$HEAD" --body-file "$body_file"
+
+  # Stage 1 keeps the id tests, the single box of a repository without .github/ci-boxes.
+  tests:
+    name: ${{ matrix.box }}
+    needs: changes
+    if: needs.changes.outputs.tests == 'true'
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.changes.outputs.stage1) }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the tools
+        run: |
+          for tool in shellcheck jq; do
+            command -v "$tool" >/dev/null || { echo "::error::$tool not found on the runner"; exit 1; }
+          done
+      - env:
+          BOX: ${{ matrix.arg }}
+        run: .github/validate-repo.sh ${BOX:+"$BOX"}
+
+  tests-stage-2:
+    name: ${{ matrix.box }}
+    needs: [changes, tests]
+    if: needs.changes.outputs.tests == 'true' && needs.changes.outputs.stage2 != '[]'
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.changes.outputs.stage2) }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the tools
+        run: |
+          for tool in shellcheck jq; do
+            command -v "$tool" >/dev/null || { echo "::error::$tool not found on the runner"; exit 1; }
+          done
+      - env:
+          BOX: ${{ matrix.arg }}
+        run: .github/validate-repo.sh ${BOX:+"$BOX"}
+
+  ci:
+    name: CI
+    needs: [changes, policy, tests, tests-stage-2]
+    if: always()
+    runs-on: ${{ vars.CI_RUNS_ON || (github.event.repository.private && 'self-hosted' || 'ubuntu-latest') }}
+    steps:
+      - env:
+          CHANGES: ${{ needs.changes.result }}
+          POLICY: ${{ needs.policy.result }}
+          TESTS: ${{ needs.tests.result }}
+          STAGE2: ${{ needs.tests-stage-2.result }}
+        run: |
+          failed=0
+          for box in "changes=$CHANGES" "policy=$POLICY" "tests=$TESTS" "tests-stage-2=$STAGE2"; do
+            echo "$box"
+            case "${box#*=}" in failure|cancelled) failed=1 ;; esac
+          done
+          exit "$failed"

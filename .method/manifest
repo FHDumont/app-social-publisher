@@ -1,0 +1,79 @@
+# The manifest of the method: one line per file that
+# .method/scripts/adopt.sh takes to an adopter, "method <path>" or "seed <path>".
+# A method file is overwritten at each update and deleted when it leaves this list.
+# A seed is created when the adopter lacks it and never overwritten; its content is
+# .method/templates/seed/<path>. Each file of the method is named here, never a folder.
+# Blank lines and lines starting with # are ignored.
+
+method .claude/agents/plan-reviewer.md
+method .claude/agents/reviewer.md
+method .claude/agents/spec-checker.md
+method .claude/skills/adopt/SKILL.md
+method .claude/skills/ask-bot/SKILL.md
+method .claude/skills/ci-target/SKILL.md
+method .claude/skills/close-phase/SKILL.md
+method .claude/skills/execute/SKILL.md
+method .claude/skills/grilling/SKILL.md
+method .claude/skills/integrate/SKILL.md
+method .claude/skills/method-report/SKILL.md
+method .claude/skills/plan/SKILL.md
+method .claude/skills/second-opinion/SKILL.md
+method .github/ISSUE_TEMPLATE/bug.md
+method .github/ISSUE_TEMPLATE/debt.md
+method .github/ISSUE_TEMPLATE/feature.md
+method .github/workflows/ci.yml
+method .method/labels.tsv
+method .method/manifest
+method .method/scripts/adopt.sh
+method .method/scripts/ask-bot.sh
+method .method/scripts/ci-boxes.sh
+method .method/scripts/ci-changes.sh
+method .method/scripts/ci-policy.sh
+method .method/scripts/ci-rerun.sh
+method .method/scripts/ci-target.sh
+method .method/scripts/close-phase.sh
+method .method/scripts/hooks/git-guard.sh
+method .method/scripts/integrate.sh
+method .method/scripts/lab.sh
+method .method/scripts/lib/issues.sh
+method .method/scripts/lib/memory.sh
+method .method/scripts/lib/sensitive.sh
+method .method/scripts/lib/tokens.sh
+method .method/scripts/list-issues.sh
+method .method/scripts/memory-pr.sh
+method .method/scripts/migrate-bots.sh
+method .method/scripts/open-issue.sh
+method .method/scripts/open-phase.sh
+method .method/scripts/plan-tokens.sh
+method .method/scripts/report.sh
+method .method/scripts/search.sh
+method .method/scripts/spec.sh
+method .method/scripts/sync-labels.sh
+method .method/scripts/template-issue.sh
+method .method/sensitive-paths
+method .method/templates/adr.md
+method .method/templates/reference.md
+method .method/templates/seed/.github/ci-boxes
+method .method/templates/seed/.github/ci-no-tests
+method .method/templates/seed/.github/lab-links
+method .method/templates/seed/.github/labels.tsv
+method .method/templates/seed/.github/sensitive-paths
+method .method/templates/seed/.github/validate-repo.sh
+method .method/templates/seed/CLAUDE.md
+method .method/templates/seed/CONTEXT.md
+method .method/templates/seed/docs/adr/INDEX.md
+method .method/templates/seed/docs/repo-notes.md
+method .method/templates/spec.md
+method AGENTS.md
+method docs/process-design.md
+
+seed CLAUDE.md
+seed CONTEXT.md
+seed docs/repo-notes.md
+seed docs/adr/INDEX.md
+seed .github/validate-repo.sh
+seed .github/ci-boxes
+seed .github/ci-no-tests
+seed .github/lab-links
+seed .github/labels.tsv
+seed .github/sensitive-paths

@@ -1,0 +1,8 @@
+# The labels of the method (docs/process-design.md §9.1): type and priority. The update of the method overwrites this file; the areas of the repository go in .github/labels.tsv.
+# name	color	description	paths (area:* only: comma-separated path prefixes; an issue that cites one is in the area)
+type:feature	1d76db	Funcionalidade nova	
+type:bug	d73a4a	Algo não funciona como deveria	
+type:debt	b60205	Débito técnico: funciona, mas custa caro manter	
+priority:high	b60205	Prioridade alta	
+priority:medium	fbca04	Prioridade média	
+priority:low	0e8a16	Prioridade baixa	
