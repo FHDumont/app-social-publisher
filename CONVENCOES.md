@@ -51,8 +51,8 @@
 
 ## Testes
 
-- Nesta fase (F-001) não há testes automatizados (registrado em `DEBITO-TECNICO.md`).
-- Quando entrarem: unit em domínio puro (máquina de estados, validação por-rede) é a prioridade.
+- Unitários de domínio puro (máquina de estados e validação por-rede) com Vitest: `npm test`.
+- A validação do repositório (`.github/validate-repo.sh`) roda lint, typecheck, Prettier, testes e `next build`.
 
 ## UI
 

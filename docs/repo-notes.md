@@ -6,6 +6,7 @@ Como este repositório roda e as convenções do código dele. O `AGENTS.md` vem
 
 ## Comandos
 
-- Validar: `.github/validate-repo.sh`.
+- Validar: `.github/validate-repo.sh` (lint, typecheck, Prettier, Vitest e `next build`).
+- Testes: `npm test`.
 
 ## Convenções

@@ -32,7 +32,7 @@ npm run lab:start     # ou: scripts/start.sh    → http://localhost:3010
 npm run lab:stop      # ou: scripts/stop.sh
 ```
 
-Alternativa direta: `npm run dev` (porta 3000). Outros comandos: `npm run build`,
+Alternativa direta: `npm run dev` (porta 3000). Outros comandos: `npm test`, `npm run build`,
 `npm run lint`, `npm run typecheck`, `npm run format`.
 
 ## Estrutura
