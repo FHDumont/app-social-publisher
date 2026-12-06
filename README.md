@@ -5,8 +5,8 @@ Satélite do **Mission Control (MC)** para publicação em redes sociais. É um
 recebe, deixa revisar/agendar e publica nas redes — nunca submete job nem faz polling.
 
 > **Status:** F-int-mc — receptor real do push do MC no ar (`POST /mc/callback`), ao lado
-> da jornada mock de F-001. Ainda **sem** mídia, publicação real nas redes nem persistência
-> (inbox em memória). Veja `docs/CHANGELOG.md` e `docs/ROADMAP.md`.
+> da jornada mock de F-001. A fila recebida no servidor fica em **SQLite** e sobrevive a restart.
+> Ainda **sem** mídia nem publicação real nas redes. Veja `docs/CHANGELOG.md` e `docs/ROADMAP.md`.
 
 ## O que dá pra fazer hoje (dados falsos)
 
@@ -22,7 +22,8 @@ recebe, deixa revisar/agendar e publica nas redes — nunca submete job nem faz 
 - **Next 15** (App Router) + **React 19** + **TypeScript** estrito
 - **Tailwind v4** + **shadcn/ui** (estilo `base-nova`, sobre Base UI)
 - **Zod** (schema do modelo de post `content` v1) · **next-themes** (claro/escuro)
-- Estado em memória (React Context + reducer) — sem banco nesta fase
+- **SQLite** (Drizzle + better-sqlite3) para posts, canais, estados e resultados no servidor
+- O estado da UI mock (composer, aprovar/recusar no browser) ainda vive em React Context
 
 ## Rodando local (lab)
 
@@ -33,7 +34,7 @@ npm run lab:stop      # ou: scripts/stop.sh
 ```
 
 Alternativa direta: `npm run dev` (porta 3000). Outros comandos: `npm run build`,
-`npm run lint`, `npm run typecheck`, `npm run format`.
+`npm run lint`, `npm run typecheck`, `npm run test`, `npm run format`.
 
 ## Estrutura
 
@@ -45,7 +46,7 @@ src/
 │  ├─ state-machine.ts  máquina de estados real (aRevisar→agendado/publicado/falhou)
 │  ├─ networks.ts     registro de redes + descritor de capacidade + validação
 │  └─ channels.ts     tipo de canal (conta conectada)
-├─ io/            fronteiras atrás de interface + mocks (MockReceiver, MockPublisher)
+├─ io/            fronteiras atrás de interface, inbox em SQLite e mocks
 ├─ store/         estado da app (context/reducer) ligando domínio e I/O
 ├─ data/          fixtures (dados falsos)
 ├─ lib/           apoio (formatação, calendário, canais)
@@ -75,9 +76,9 @@ de arquitetura em `docs/adr/APP-ADR-002.md`.
 - `GET /mc/inbox` — ponte server→client: lista os posts recebidos e as entregas inválidas
   (erro visível e consultável). O front faz polling (~4s) e tem um botão **"Atualizar"**.
 
-> **Limitação desta fase:** a inbox recebida vive **em memória no servidor** — some no
-> restart. Persistência real (BD) ainda **não está definida** (D-006). Sem mídia (F-mídia)
-> nem publicação real (F-oauth-redes).
+> A inbox recebida pelo `POST /mc/callback` é gravada em SQLite (`data/publisher.sqlite`
+> por padrão, ou o caminho em `SQLITE_PATH`) e sobrevive a restart. Idempotência por
+> `deliveryId`. Sem mídia (F-mídia) nem publicação real (F-oauth-redes).
 
 ### O que o dono precisa fazer
 
