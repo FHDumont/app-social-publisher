@@ -11,3 +11,5 @@ Forma de cada linha:
 ```
 
 ## ADRs
+
+- [APP-ADR-004](APP-ADR-004.md): persistência da fila em SQLite (Drizzle + better-sqlite3). Accepted.
