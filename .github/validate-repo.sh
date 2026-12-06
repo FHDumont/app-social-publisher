@@ -4,9 +4,9 @@
 #: Usage: .github/validate-repo.sh
 #:
 #: Installs the dependencies from package-lock.json when node_modules is missing or
-#: older than the lockfile, then runs ESLint, the TypeScript check (tsc --noEmit) and
-#: the Prettier check of the product (.claude/, the files of the method, stays out).
-#: The repository has no test files yet. Exits 1 when one fails.
+#: older than the lockfile, then runs ESLint, the TypeScript check (tsc --noEmit),
+#: the Prettier check of the product (.claude/, the files of the method, stays out),
+#: the Vitest suite and next build. Exits 1 when one fails.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
@@ -28,5 +28,9 @@ echo "typecheck"
 npm run --silent typecheck
 echo "format:check"
 npx --no-install prettier --check . '!.claude/**'
+echo "test"
+npm run --silent test
+echo "build"
+NEXT_TELEMETRY_DISABLED=1 npm run --silent build
 
 echo "validation passed"
